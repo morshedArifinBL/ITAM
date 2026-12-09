@@ -1,0 +1,33 @@
+@model ITAM.Web.Controllers.RackDetailsVm
+@{
+    ViewData["Title"] = "Rack " + Model.Rack.Name;
+    var total = Model.Rack.TotalUnits;
+    var bySlotStart = Model.Slots.ToDictionary(s => s.Position, s => s);
+    var covered = new HashSet<int>();
+    foreach (var s in Model.Slots) for (var u = s.Position + 1; u < s.Position + s.Size; u++) covered.Add(u);
+}
+<div class="page-head"><div><h1>@Model.Rack.Name</h1><div class="sub">@Model.DataCenterName · @Model.Used of @total U used (@(total == 0 ? 0 : Model.Used * 100 / total)%)</div></div><a class="btn btn-outline-secondary" asp-action="Racks" asp-route-dataCenterId="@Model.Rack.DataCenterId">Back to racks</a></div>
+<div class="row g-3"><div class="col-lg-7">
+    <div class="rack">
+    @for (var u = total; u >= 1; u--)
+    {
+        if (covered.Contains(u)) { continue; }
+        bySlotStart.TryGetValue(u, out var slot);
+        var span = slot?.Size ?? 1;
+        <div class="rack-u" style="@(span > 1 ? "min-height:" + (24 * span) + "px" : "")">
+            <div class="n">@(span > 1 ? $"{u}-{u + span - 1}" : u.ToString())</div>
+            <div class="slot @(slot != null ? "filled" : "")">
+            @if (slot != null)
+            {
+                if (slot.CanOpen) { <a asp-controller="Assets" asp-action="Details" asp-route-id="@slot.AssetDbId">@slot.Label</a> } else { <span class="restricted">@slot.Label</span> }
+                <span class="team-tag">@slot.Team</span>
+            }
+            </div>
+        </div>
+    }
+    </div>
+</div>
+<div class="col-lg-5">
+    @if (Model.Unplaced.Count > 0) { <div class="panel"><div class="panel-h">In rack without a unit position</div><ul class="list-unstyled m-0 p-3 small">@foreach (var x in Model.Unplaced) { <li>@x</li> }</ul></div> }
+    <div class="panel mt-3"><div class="panel-b small text-muted">Rack elevation lists U@(total) at the top. Units occupied by other teams show only the owning team code.</div></div>
+</div></div>

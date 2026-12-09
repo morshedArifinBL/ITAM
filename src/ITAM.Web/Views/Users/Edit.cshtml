@@ -1,0 +1,32 @@
+@model UserEditVm
+@{ ViewData["Title"] = Model.Id == null ? "New user" : "Edit user"; }
+<div class="page-head"><h1>@ViewData["Title"]</h1></div>
+@if (ViewBag.ResetLink is string link)
+{
+    <div class="alert alert-warning"><div class="fw-semibold mb-1">One-time password reset link (shown once — share it securely with the user):</div><input class="form-control mono" readonly value="@link" onclick="this.select()" /></div>
+}
+<div class="row g-3"><div class="col-lg-8">
+<form method="post" asp-action="@(Model.Id == null ? "Create" : "Edit")" asp-route-id="@Model.Id" class="panel"><div class="panel-b">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div><input type="hidden" asp-for="Id" />
+    <div class="row g-3">
+        <div class="col-md-6"><label class="form-label" asp-for="FullName"></label><input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName"></span></div>
+        <div class="col-md-6"><label class="form-label" asp-for="Email"></label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email"></span></div>
+        <div class="col-md-6"><label class="form-label" asp-for="EmployeeId"></label><input asp-for="EmployeeId" class="form-control" /></div>
+        <div class="col-md-6"><label class="form-label" asp-for="Department"></label><input asp-for="Department" class="form-control" /></div>
+        <div class="col-md-6"><label class="form-label" asp-for="Role"></label><select asp-for="Role" class="form-select" asp-items="Model.Roles"></select><span asp-validation-for="Role"></span></div>
+        <div class="col-md-6 d-flex align-items-end"><div class="form-check"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label">Active (can sign in)</label></div></div>
+        @if (Model.Id == null) { <div class="col-12"><label class="form-label" asp-for="Password"></label><input asp-for="Password" class="form-control" autocomplete="new-password" /><span asp-validation-for="Password"></span><div class="form-text">Min. 12 characters with upper, lower, digit and symbol. Share it securely; the user can change it under Profile.</div></div> }
+        <div class="col-12"><label class="form-label">Team membership</label>
+            <div class="row row-cols-1 row-cols-md-2 g-1">@foreach (var t in Model.AllTeams) { <div class="col"><div class="form-check"><input class="form-check-input" type="checkbox" name="TeamIds" value="@t.Value" id="t@(t.Value)" checked="@Model.TeamIds.Contains(int.Parse(t.Value!))" /><label class="form-check-label" for="t@(t.Value)">@t.Text</label></div></div> }</div></div>
+    </div>
+    <div class="mt-3 d-flex gap-2"><button class="btn btn-primary" type="submit">Save</button><a class="btn btn-outline-secondary" asp-action="Index">Cancel</a></div>
+</div></form></div>
+@if (Model.Id != null)
+{
+    <div class="col-lg-4"><div class="panel"><div class="panel-h">Account actions</div><div class="panel-b d-grid gap-2">
+        <form asp-action="ResetLink" asp-route-id="@Model.Id" method="post"><button class="btn btn-outline-secondary w-100">Generate password reset link</button></form>
+        @if ((bool)ViewBag.Locked) { <form asp-action="Unlock" asp-route-id="@Model.Id" method="post"><button class="btn btn-outline-secondary w-100">Unlock account</button></form> }
+        <div class="small text-muted">Deactivating a user or changing their role takes effect on their existing sessions within about a minute.</div>
+    </div></div></div>
+}
+</div>

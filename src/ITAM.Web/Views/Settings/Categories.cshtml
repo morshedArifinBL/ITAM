@@ -1,0 +1,20 @@
+@model List<AssetCategory>
+@{ ViewData["Title"] = "Categories"; var counts = (Dictionary<int, int>)ViewBag.Counts; }
+<div class="page-head"><div><h1>Settings</h1></div></div>
+<partial name="_Tabs" />
+<form asp-action="AddCategory" method="post" class="panel mb-3"><div class="panel-b"><div class="row g-2 align-items-end">
+    <div class="col-md-4"><label class="form-label">New category</label><input name="name" maxlength="100" class="form-control" required /></div>
+    <div class="col-md-6"><label class="form-label">Description</label><input name="description" maxlength="300" class="form-control" /></div>
+    <div class="col-md-2"><button class="btn btn-primary w-100">Add</button></div></div></div></form>
+<div class="row g-3">
+@foreach (var c in Model)
+{
+    <div class="col-md-6 col-xl-4"><div class="panel h-100"><div class="panel-h"><span>@c.Name <span class="text-muted small fw-normal">@(counts.TryGetValue(c.Id, out var n) ? n : 0) assets</span></span>
+        <form asp-action="ToggleCategory" asp-route-id="@c.Id" method="post"><button class="btn btn-sm btn-outline-secondary">@(c.IsActive ? "Disable" : "Enable")</button></form></div>
+        <div class="panel-b">
+            @foreach (var t in c.Types.OrderBy(t => t.Name)) { <span class="chip me-1 mb-1">@t.Name
+                <form class="d-inline" asp-action="DeleteType" asp-route-id="@t.Id" method="post" data-confirm="Remove this type?"><button class="btn p-0 border-0 text-muted" title="Remove">×</button></form></span> }
+            <form asp-action="AddType" method="post" class="d-flex gap-1 mt-2"><input type="hidden" name="categoryId" value="@c.Id" /><input name="name" maxlength="100" class="form-control form-control-sm" placeholder="Add type" required /><button class="btn btn-sm btn-outline-secondary">Add</button></form>
+        </div></div></div>
+}
+</div>

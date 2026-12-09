@@ -1,0 +1,13 @@
+@model List<UserListItem>
+@{ ViewData["Title"] = "Users"; }
+<div class="page-head"><div><h1>Users</h1></div><div class="d-flex gap-2">
+    <form method="get" class="d-flex gap-2"><input name="q" value="@ViewBag.Q" class="form-control" placeholder="Search name or email" /><button class="btn btn-outline-secondary">Search</button></form>
+    <a class="btn btn-primary" asp-action="Create">@Html.Icon("plus", 16) New user</a></div></div>
+<div class="panel"><div class="table-wrap"><table class="table table-hover"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Teams</th><th>Last sign-in</th><th>Status</th><th></th></tr></thead><tbody>
+@foreach (var u in Model)
+{
+    <tr><td class="fw-semibold">@u.FullName</td><td>@u.Email</td><td>@u.Role</td><td>@u.Teams</td><td class="small text-muted">@UiHelpers.Stamp(u.LastLoginUtc)</td>
+        <td>@if (u.Locked) { <span class="chip st-bad">Locked</span> } else { <span class="chip @(u.IsActive ? "st-ok" : "st-muted")">@(u.IsActive ? "Active" : "Deactivated")</span> }</td>
+        <td class="text-end"><a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@u.Id">@Html.Icon("edit", 14)</a></td></tr>
+}
+</tbody></table></div></div>

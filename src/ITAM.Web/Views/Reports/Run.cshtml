@@ -1,0 +1,18 @@
+@model ReportResult
+@{
+    ViewData["Title"] = Model.Title; var p = (ReportParameters)ViewBag.Params;
+    var teams = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Teams;
+}
+<div class="page-head"><div><h1>@Model.Title</h1><div class="sub">@Model.Description</div></div>
+    <div class="d-flex gap-2"><a class="btn btn-outline-secondary" asp-action="Index">All reports</a>
+        <a class="btn btn-outline-secondary" asp-action="Export" asp-route-type="@p.Type" asp-route-teamId="@p.TeamId" asp-route-days="@p.Days">@Html.Icon("download", 15) CSV</a></div></div>
+<form method="get" class="panel mb-3 filters"><div class="panel-b"><input type="hidden" name="type" value="@p.Type" /><div class="row g-2 align-items-end">
+    <div class="col-md-4"><label class="form-label">Team</label><select name="teamId" class="form-select"><option value="">All (in scope)</option>@foreach (var t in teams) { <option value="@t.Value" selected="@(p.TeamId?.ToString() == t.Value)">@t.Text</option> }</select></div>
+    @if (p.Type is "warranty" or "maintenance") { <div class="col-md-2"><label class="form-label">Window (days)</label><input type="number" name="days" min="1" max="3650" value="@p.Days" class="form-control" /></div> }
+    <div class="col-md-2"><button class="btn btn-primary w-100">Run</button></div>
+</div></div></form>
+<div class="panel"><div class="table-wrap"><table class="table table-hover"><thead><tr>@foreach (var c in Model.Columns) { <th>@c</th> }</tr></thead><tbody>
+@foreach (var row in Model.Rows.Take(2000)) { <tr>@foreach (var c in row) { <td>@c</td> }</tr> }
+@if (Model.Rows.Count == 0) { <tr><td colspan="@Math.Max(1, Model.Columns.Count)" class="text-center text-muted py-4">No rows.</td></tr> }
+</tbody></table></div>
+<div class="px-3 py-2 border-top small text-muted">@Model.Rows.Count row(s)@(Model.Rows.Count > 2000 ? " — showing the first 2000; export CSV for everything." : "")</div></div>

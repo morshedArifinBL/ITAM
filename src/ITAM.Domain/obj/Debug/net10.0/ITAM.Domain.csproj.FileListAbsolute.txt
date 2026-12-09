@@ -1,0 +1,12 @@
+E:\project\ITAM-source\ITAM\src\ITAM.Domain\bin\Debug\net10.0\ITAM.Domain.deps.json
+E:\project\ITAM-source\ITAM\src\ITAM.Domain\bin\Debug\net10.0\ITAM.Domain.dll
+E:\project\ITAM-source\ITAM\src\ITAM.Domain\bin\Debug\net10.0\ITAM.Domain.pdb
+E:\project\ITAM-source\ITAM\src\ITAM.Domain\obj\Debug\net10.0\ITAM.Domain.csproj.AssemblyReference.cache
+E:\project\ITAM-source\ITAM\src\ITAM.Domain\obj\Debug\net10.0\ITAM.Domain.GeneratedMSBuildEditorConfig.editorconfig
+E:\project\ITAM-source\ITAM\src\ITAM.Domain\obj\Debug\net10.0\ITAM.Domain.AssemblyInfoInputs.cache
+E:\project\ITAM-source\ITAM\src\ITAM.Domain\obj\Debug\net10.0\ITAM.Domain.AssemblyInfo.cs
+E:\project\ITAM-source\ITAM\src\ITAM.Domain\obj\Debug\net10.0\ITAM.Domain.csproj.CoreCompileInputs.cache
+E:\project\ITAM-source\ITAM\src\ITAM.Domain\obj\Debug\net10.0\ITAM.Domain.dll
+E:\project\ITAM-source\ITAM\src\ITAM.Domain\obj\Debug\net10.0\refint\ITAM.Domain.dll
+E:\project\ITAM-source\ITAM\src\ITAM.Domain\obj\Debug\net10.0\ITAM.Domain.pdb
+E:\project\ITAM-source\ITAM\src\ITAM.Domain\obj\Debug\net10.0\ref\ITAM.Domain.dll

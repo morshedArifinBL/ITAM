@@ -1,0 +1,97 @@
+@model SearchPageVm
+@{
+    ViewData["Title"] = Model.Heading;
+    var q = Model.Query; var r = Model.Result; var hidden = r.HiddenFields;
+    string SortUrl(string key) => Context.Request.WithQuery(("sort", key), ("desc", q.Sort == key && !q.Desc ? "true" : "false"), ("page", "1"));
+    string Arrow(string key) => q.Sort == key ? (q.Desc ? "↓" : "↑") : "";
+    var advanced = !string.IsNullOrEmpty(q.Ip) || !string.IsNullOrEmpty(q.Mac) || !string.IsNullOrEmpty(q.Hostname) || !string.IsNullOrEmpty(q.Serial) || !string.IsNullOrEmpty(q.Owner) || q.VendorId != null || q.DataCenterId != null || q.LocationId != null || q.IncludeRetired;
+}
+<div class="page-head">
+    <div><h1>@Model.Heading</h1><div class="sub">@Model.Subheading</div></div>
+    @if (Model.CanCreate && Model.FormController == "Assets") { <a class="btn btn-primary" asp-controller="Assets" asp-action="Create">@Html.Icon("plus", 16) New asset</a> }
+</div>
+
+<form method="get" asp-controller="@Model.FormController" asp-action="@Model.FormAction" class="panel mb-3 filters">
+    <div class="panel-b">
+        <div class="row g-2 align-items-end">
+            <div class="col-12 col-lg-4"><label class="form-label">Search</label>
+                <input name="Q" value="@q.Q" class="form-control" placeholder="IP, MAC, hostname, asset ID, tag, serial, owner, vendor, model, rack…" /></div>
+            <div class="col-6 col-lg-2"><label class="form-label">Team</label>
+                <select name="TeamId" class="form-select"><option value="">All teams</option>
+                    @foreach (var t in Model.Teams) { <option value="@t.Value" selected="@(q.TeamId?.ToString() == t.Value)">@t.Text</option> }</select></div>
+            <div class="col-6 col-lg-2"><label class="form-label">Category</label>
+                <select name="CategoryId" class="form-select"><option value="">All</option>
+                    @foreach (var t in Model.Categories) { <option value="@t.Value" selected="@(q.CategoryId?.ToString() == t.Value)">@t.Text</option> }</select></div>
+            <div class="col-6 col-lg-1"><label class="form-label">Status</label>
+                <select name="Status" class="form-select"><option value="">Any</option>
+                    @foreach (var v in Enum.GetValues<AssetStatus>()) { <option value="@v" selected="@(q.Status == v)">@EnumText.Label(v)</option> }</select></div>
+            <div class="col-6 col-lg-1"><label class="form-label">Criticality</label>
+                <select name="Criticality" class="form-select"><option value="">Any</option>
+                    @foreach (var v in Enum.GetValues<Criticality>()) { <option value="@v" selected="@(q.Criticality == v)">@v</option> }</select></div>
+            <div class="col-12 col-lg-2 d-flex gap-2">
+                <button class="btn btn-primary flex-fill" type="submit">@Html.Icon("search", 15) Search</button>
+                <a class="btn btn-outline-secondary" href="@Url.Action(Model.FormAction, Model.FormController)">Reset</a></div>
+        </div>
+        <details class="mt-2" open="@advanced">
+            <summary class="small">@Html.Icon("filter", 14) More filters</summary>
+            <div class="row g-2 mt-1">
+                <div class="col-6 col-lg-2"><label class="form-label">IP address</label><input name="Ip" value="@q.Ip" class="form-control" /></div>
+                <div class="col-6 col-lg-2"><label class="form-label">MAC address</label><input name="Mac" value="@q.Mac" class="form-control" /></div>
+                <div class="col-6 col-lg-2"><label class="form-label">Hostname</label><input name="Hostname" value="@q.Hostname" class="form-control" /></div>
+                <div class="col-6 col-lg-2"><label class="form-label">Serial number</label><input name="Serial" value="@q.Serial" class="form-control" /></div>
+                <div class="col-6 col-lg-2"><label class="form-label">Owner / employee ID</label><input name="Owner" value="@q.Owner" class="form-control" /></div>
+                <div class="col-6 col-lg-2"><label class="form-label">Environment</label>
+                    <select name="Environment" class="form-select"><option value="">Any</option>
+                        @foreach (var v in Enum.GetValues<DeploymentEnvironment>()) { <option value="@v" selected="@(q.Environment == v)">@v</option> }</select></div>
+                <div class="col-6 col-lg-3"><label class="form-label">Vendor</label>
+                    <select name="VendorId" class="form-select"><option value="">All</option>
+                        @foreach (var t in Model.Vendors) { <option value="@t.Value" selected="@(q.VendorId?.ToString() == t.Value)">@t.Text</option> }</select></div>
+                <div class="col-6 col-lg-3"><label class="form-label">Location</label>
+                    <select name="LocationId" class="form-select"><option value="">All</option>
+                        @foreach (var t in Model.Locations) { <option value="@t.Value" selected="@(q.LocationId?.ToString() == t.Value)">@t.Text</option> }</select></div>
+                <div class="col-6 col-lg-3"><label class="form-label">Data center</label>
+                    <select name="DataCenterId" class="form-select"><option value="">All</option>
+                        @foreach (var t in Model.DataCenters) { <option value="@t.Value" selected="@(q.DataCenterId?.ToString() == t.Value)">@t.Text</option> }</select></div>
+                <div class="col-6 col-lg-3 d-flex align-items-end"><div class="form-check"><input class="form-check-input" type="checkbox" name="IncludeRetired" value="true" id="incret" checked="@q.IncludeRetired" /><label class="form-check-label small" for="incret">Include decommissioned</label></div></div>
+            </div>
+        </details>
+    </div>
+</form>
+
+<div class="panel">
+    <div class="table-wrap">
+        <table class="table table-hover">
+            <thead><tr>
+                <th><a href="@SortUrl("assetid")">Asset ID @Arrow("assetid")</a></th>
+                <th><a href="@SortUrl("name")">Name @Arrow("name")</a></th>
+                <th><a href="@SortUrl("team")">Owning team @Arrow("team")</a></th>
+                <th><a href="@SortUrl("category")">Category @Arrow("category")</a></th>
+                <th><a href="@SortUrl("hostname")">Hostname @Arrow("hostname")</a></th>
+                <th><a href="@SortUrl("ip")">IPv4 @Arrow("ip")</a></th>
+                <th><a href="@SortUrl("location")">Location / rack @Arrow("location")</a></th>
+                <th>Owner</th>
+                <th><a href="@SortUrl("status")">Status @Arrow("status")</a></th>
+                <th><a href="@SortUrl("criticality")">Criticality @Arrow("criticality")</a></th>
+            </tr></thead>
+            <tbody>
+            @foreach (var it in r.Items)
+            {
+                <tr>
+                    <td><a class="mono fw-semibold" asp-controller="Assets" asp-action="Details" asp-route-id="@it.Id">@it.AssetId</a></td>
+                    <td>@it.Name</td>
+                    <td><a asp-controller="Teams" asp-action="Details" asp-route-id="@it.TeamId" class="team-tag" title="@it.TeamName">@it.TeamCode</a> <span class="text-muted small d-none d-xl-inline">@it.TeamName</span></td>
+                    <td>@it.CategoryName@(it.TypeName != null ? " · " + it.TypeName : "")</td>
+                    <td class="mono">@if (it.IsMasked && hidden.Contains("Hostname")) { <span class="restricted">Restricted</span> } else { @(it.Hostname ?? "—") }</td>
+                    <td class="mono">@if (it.IsMasked && hidden.Contains("IPv4Address")) { <span class="restricted">Restricted</span> } else { @(it.IPv4Address ?? "—") }</td>
+                    <td>@(it.LocationName ?? it.DataCenterName ?? "—")@(it.RackName != null ? " · " + it.RackName : "")</td>
+                    <td>@if (it.IsMasked && hidden.Contains("OwnerName")) { <span class="restricted">Restricted</span> } else { @(it.OwnerName ?? "—") }</td>
+                    <td><span class="chip @UiHelpers.StatusClass(it.Status)">@EnumText.Label(it.Status)</span></td>
+                    <td><span class="chip @UiHelpers.CriticalityClass(it.Criticality)">@it.Criticality</span></td>
+                </tr>
+            }
+            @if (r.Items.Count == 0) { <tr><td colspan="10" class="text-center text-muted py-5">No assets match your search.</td></tr> }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Pager" model="new PagerModel(r.Page, r.TotalPages, r.Total, r.PageSize)" />
+</div>

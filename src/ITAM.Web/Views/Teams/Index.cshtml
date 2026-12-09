@@ -1,0 +1,16 @@
+@model List<ITAM.Web.Controllers.TeamRow>
+@{ ViewData["Title"] = "Teams"; }
+<div class="page-head"><div><h1>Teams</h1><div class="sub">Find the team that owns an asset and how to contact it</div></div>
+    @if ((bool)ViewBag.CanCreate) { <a class="btn btn-primary" asp-action="Create">@Html.Icon("plus", 16) New team</a> }</div>
+<div class="panel"><div class="table-wrap"><table class="table table-hover">
+    <thead><tr><th>Team</th><th>Code</th><th>Department</th><th>Lead</th><th>Contact</th><th class="text-end">Assets</th><th class="text-end">Members</th><th>Status</th></tr></thead><tbody>
+    @foreach (var t in Model)
+    {
+        var scope = (AccessScope)ViewBag.Scope;
+        <tr><td>@if (scope.CanView(t.Id)) { <a asp-action="Details" asp-route-id="@t.Id" class="fw-semibold">@t.Name</a> } else { <span class="fw-semibold">@t.Name</span> }</td>
+            <td><span class="team-tag">@t.Code</span></td><td>@t.Department</td><td>@t.LeadName</td>
+            <td>@if (!string.IsNullOrEmpty(t.Email)) { <a href="mailto:@t.Email">@t.Email</a> }</td>
+            <td class="text-end">@t.Assets</td><td class="text-end">@t.Members</td>
+            <td><span class="chip @(t.IsActive ? "st-ok" : "st-muted")">@(t.IsActive ? "Active" : "Inactive")</span></td></tr>
+    }
+    </tbody></table></div></div>

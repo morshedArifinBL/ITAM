@@ -1,0 +1,21 @@
+@model List<CustomFieldDefinition>
+@{ ViewData["Title"] = "Custom fields"; var cats = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Categories; }
+<div class="page-head"><div><h1>Settings</h1></div></div>
+<partial name="_Tabs" />
+<form asp-action="AddCustomField" method="post" class="panel mb-3"><div class="panel-b"><div class="row g-2 align-items-end">
+    <div class="col-md-3"><label class="form-label">Label</label><input name="Label" maxlength="150" class="form-control" required /></div>
+    <div class="col-md-2"><label class="form-label">Type</label><select name="FieldType" class="form-select" asp-items="Html.GetEnumSelectList<CustomFieldType>()"></select></div>
+    <div class="col-md-3"><label class="form-label">Options (dropdown, comma-separated)</label><input name="Options" maxlength="1000" class="form-control" /></div>
+    <div class="col-md-2"><label class="form-label">Category</label><select name="CategoryId" class="form-select" asp-items="cats"><option value="">All categories</option></select></div>
+    <div class="col-md-1"><div class="form-check"><input class="form-check-input" type="checkbox" name="IsRequired" value="true" id="cfreq" /><label class="form-check-label small" for="cfreq">Required</label></div></div>
+    <div class="col-md-1"><button class="btn btn-primary w-100">Add</button></div></div></div></form>
+<div class="panel"><div class="table-wrap"><table class="table"><thead><tr><th>Label</th><th>Type</th><th>Category</th><th>Required</th><th>Status</th><th></th></tr></thead><tbody>
+@foreach (var d in Model)
+{
+    <tr><td>@d.Label</td><td>@d.FieldType@(d.FieldType == CustomFieldType.Dropdown ? " (" + d.Options + ")" : "")</td><td>@(d.Category?.Name ?? "All")</td><td>@(d.IsRequired ? "Yes" : "")</td>
+        <td><span class="chip @(d.IsActive ? "st-ok" : "st-muted")">@(d.IsActive ? "Active" : "Disabled")</span></td>
+        <td class="text-end text-nowrap"><form class="d-inline" asp-action="ToggleCustomField" asp-route-id="@d.Id" method="post"><button class="btn btn-sm btn-outline-secondary">@(d.IsActive ? "Disable" : "Enable")</button></form>
+            <form class="d-inline" asp-action="DeleteCustomField" asp-route-id="@d.Id" method="post" data-confirm="Remove this field definition?"><button class="btn btn-sm btn-outline-secondary">@Html.Icon("trash", 14)</button></form></td></tr>
+}
+@if (Model.Count == 0) { <tr><td colspan="6" class="text-center text-muted py-4">No custom fields defined.</td></tr> }
+</tbody></table></div></div>

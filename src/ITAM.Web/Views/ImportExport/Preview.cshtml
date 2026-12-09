@@ -1,0 +1,18 @@
+@model ImportPreview
+@{ ViewData["Title"] = "Import preview"; }
+<div class="page-head"><div><h1>Import preview</h1><div class="sub">@Model.Staged.FileName · @Model.Rows.Count rows</div></div>
+    <div class="d-flex gap-2">
+        @if (Model.ErrorCount + Model.DuplicateCount > 0) { <a class="btn btn-outline-secondary" asp-action="ErrorReport" asp-route-id="@Model.Staged.Id">@Html.Icon("download", 15) Error report (CSV)</a> }
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+        @if (Model.ValidCount > 0)
+        {
+            <form asp-action="Commit" asp-route-id="@Model.Staged.Id" method="post" data-confirm="Import @Model.ValidCount valid row(s)? Rows with errors or duplicates will be skipped."><button class="btn btn-primary">Import @Model.ValidCount valid row(s)</button></form>
+        }
+    </div>
+</div>
+<div class="row g-3 mb-3">
+    <div class="col-4"><div class="panel stat"><div class="l">Ready to import</div><div class="v" style="color:var(--ok)">@Model.ValidCount</div></div></div>
+    <div class="col-4"><div class="panel stat"><div class="l">Errors</div><div class="v" style="color:var(--bad)">@Model.ErrorCount</div></div></div>
+    <div class="col-4"><div class="panel stat"><div class="l">Duplicates (skipped)</div><div class="v" style="color:var(--warn)">@Model.DuplicateCount</div></div></div>
+</div>
+<partial name="_ImportRows" model="Model.Rows" />

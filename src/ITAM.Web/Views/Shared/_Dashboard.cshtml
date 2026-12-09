@@ -1,0 +1,68 @@
+@model DashboardData
+@{
+    string StatusColor(string l) => l switch { "Active" => "var(--ok)", "In Stock" => "var(--info)", "In Maintenance" => "var(--warn)", "Faulty" => "var(--bad)", _ => "var(--muted)" };
+    var statusTotal = Model.ByStatus.Sum(x => x.Count);
+    var wTotal = Math.Max(1, Model.WarrantyExpired + Model.Warranty30 + Model.Warranty60 + Model.Warranty90);
+    double Pct(int n) => n * 100.0 / wTotal;
+}
+<div class="row g-3 mb-3">
+    <div class="col-6 col-lg-3"><div class="panel stat"><div class="l">Total assets</div><div class="v">@Model.TotalAssets.ToString("N0")</div></div></div>
+    <div class="col-6 col-lg-3"><div class="panel stat"><div class="l">Teams</div><div class="v">@Model.TotalTeams</div></div></div>
+    <div class="col-6 col-lg-3"><div class="panel stat"><div class="l">Categories</div><div class="v">@Model.TotalCategories</div></div></div>
+    <div class="col-6 col-lg-3"><div class="panel stat accent"><div class="l">Critical assets</div><div class="v">@Model.CriticalCount.ToString("N0")</div></div></div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-4"><div class="panel h-100"><div class="panel-h">Assets by team</div><div class="panel-b"><div class="bars">
+        @{ var maxT = Math.Max(1, Model.ByTeam.Select(x => x.Count).DefaultIfEmpty(1).Max()); }
+        @foreach (var x in Model.ByTeam) { <div class="bar-row"><span class="lbl" title="@x.Label">@x.Label</span><div class="bar-track"><div class="bar-fill" style="width:@(x.Count * 100 / maxT)%"></div></div><span>@x.Count</span></div> }
+        @if (Model.ByTeam.Count == 0) { <span class="text-muted small">No data.</span> }
+    </div></div></div></div>
+    <div class="col-lg-4"><div class="panel h-100"><div class="panel-h">Assets by category</div><div class="panel-b"><div class="bars">
+        @{ var maxC = Math.Max(1, Model.ByCategory.Select(x => x.Count).DefaultIfEmpty(1).Max()); }
+        @foreach (var x in Model.ByCategory) { <div class="bar-row"><span class="lbl" title="@x.Label">@x.Label</span><div class="bar-track"><div class="bar-fill accent" style="width:@(x.Count * 100 / maxC)%"></div></div><span>@x.Count</span></div> }
+        @if (Model.ByCategory.Count == 0) { <span class="text-muted small">No data.</span> }
+    </div></div></div></div>
+    <div class="col-lg-4"><div class="panel h-100"><div class="panel-h">Assets by location</div><div class="panel-b"><div class="bars">
+        @{ var maxL = Math.Max(1, Model.ByLocation.Select(x => x.Count).DefaultIfEmpty(1).Max()); }
+        @foreach (var x in Model.ByLocation) { <div class="bar-row"><span class="lbl" title="@x.Label">@x.Label</span><div class="bar-track"><div class="bar-fill" style="width:@(x.Count * 100 / maxL)%"></div></div><span>@x.Count</span></div> }
+        @if (Model.ByLocation.Count == 0) { <span class="text-muted small">No data.</span> }
+    </div></div></div></div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-5"><div class="panel h-100"><div class="panel-h">Status</div><div class="panel-b d-flex align-items-center gap-4">
+        <svg class="donut" viewBox="0 0 36 36" role="img" aria-label="Assets by status">
+            <circle cx="18" cy="18" r="15.9155" fill="none" stroke="var(--surface-2)" stroke-width="4"></circle>
+            @{ double offset = 25; }
+            @foreach (var x in Model.ByStatus)
+            {
+                var pct = statusTotal == 0 ? 0 : x.Count * 100.0 / statusTotal;
+                <circle cx="18" cy="18" r="15.9155" fill="none" stroke="@StatusColor(x.Label)" stroke-width="4" stroke-dasharray="@pct.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) @((100 - pct).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))" stroke-dashoffset="@offset.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)"></circle>
+                offset -= pct;
+            }
+        </svg>
+        <div class="legend">@foreach (var x in Model.ByStatus) { <div><span class="sw" style="background:@StatusColor(x.Label)"></span>@x.Label <strong class="ms-1">@x.Count</strong></div> }</div>
+    </div></div></div>
+    <div class="col-lg-7"><div class="panel h-100"><div class="panel-h">Warranty overview <span class="text-muted small fw-normal">next 90 days</span></div><div class="panel-b">
+        <div class="segbar mb-3">
+            <div style="width:@Pct(Model.WarrantyExpired).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%;background:var(--bad)"></div>
+            <div style="width:@Pct(Model.Warranty30).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%;background:var(--accent)"></div>
+            <div style="width:@Pct(Model.Warranty60).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%;background:var(--warn)"></div>
+            <div style="width:@Pct(Model.Warranty90).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%;background:var(--info)"></div>
+        </div>
+        <div class="row text-center g-2">
+            <div class="col-3"><div class="fs-4 fw-semibold" style="color:var(--bad)">@Model.WarrantyExpired</div><div class="text-muted small">Expired</div></div>
+            <div class="col-3"><div class="fs-4 fw-semibold" style="color:var(--accent)">@Model.Warranty30</div><div class="text-muted small">≤ 30 days</div></div>
+            <div class="col-3"><div class="fs-4 fw-semibold" style="color:var(--warn)">@Model.Warranty60</div><div class="text-muted small">31–60 days</div></div>
+            <div class="col-3"><div class="fs-4 fw-semibold" style="color:var(--info)">@Model.Warranty90</div><div class="text-muted small">61–90 days</div></div>
+        </div>
+        <div class="mt-3 text-end"><a class="small" asp-controller="Reports" asp-action="Run" asp-route-type="warranty">Open warranty report →</a></div>
+    </div></div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-4"><div class="panel h-100"><div class="panel-h">Critical assets <a class="small" asp-controller="Reports" asp-action="Run" asp-route-type="critical">Report</a></div><partial name="_MiniAssets" model="Model.CriticalAssets" /></div></div>
+    <div class="col-lg-4"><div class="panel h-100"><div class="panel-h">Recently added</div><partial name="_MiniAssets" model="Model.RecentlyAdded" /></div></div>
+    <div class="col-lg-4"><div class="panel h-100"><div class="panel-h">Recently updated</div><partial name="_MiniAssets" model="Model.RecentlyUpdated" /></div></div>
+</div>

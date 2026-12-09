@@ -1,0 +1,15 @@
+E:\project\ITAM-source\ITAM\src\ITAM.Infrastructure\bin\Debug\net10.0\ITAM.Infrastructure.deps.json
+E:\project\ITAM-source\ITAM\src\ITAM.Infrastructure\bin\Debug\net10.0\ITAM.Infrastructure.dll
+E:\project\ITAM-source\ITAM\src\ITAM.Infrastructure\bin\Debug\net10.0\ITAM.Infrastructure.pdb
+E:\project\ITAM-source\ITAM\src\ITAM.Infrastructure\bin\Debug\net10.0\ITAM.Domain.dll
+E:\project\ITAM-source\ITAM\src\ITAM.Infrastructure\bin\Debug\net10.0\ITAM.Domain.pdb
+E:\project\ITAM-source\ITAM\src\ITAM.Infrastructure\obj\Debug\net10.0\ITAM.Infrastructure.csproj.AssemblyReference.cache
+E:\project\ITAM-source\ITAM\src\ITAM.Infrastructure\obj\Debug\net10.0\ITAM.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+E:\project\ITAM-source\ITAM\src\ITAM.Infrastructure\obj\Debug\net10.0\ITAM.Infrastructure.AssemblyInfoInputs.cache
+E:\project\ITAM-source\ITAM\src\ITAM.Infrastructure\obj\Debug\net10.0\ITAM.Infrastructure.AssemblyInfo.cs
+E:\project\ITAM-source\ITAM\src\ITAM.Infrastructure\obj\Debug\net10.0\ITAM.Infrastructure.csproj.CoreCompileInputs.cache
+E:\project\ITAM-source\ITAM\src\ITAM.Infrastructure\obj\Debug\net10.0\ITAM.Inf.CAA68F84.Up2Date
+E:\project\ITAM-source\ITAM\src\ITAM.Infrastructure\obj\Debug\net10.0\ITAM.Infrastructure.dll
+E:\project\ITAM-source\ITAM\src\ITAM.Infrastructure\obj\Debug\net10.0\refint\ITAM.Infrastructure.dll
+E:\project\ITAM-source\ITAM\src\ITAM.Infrastructure\obj\Debug\net10.0\ITAM.Infrastructure.pdb
+E:\project\ITAM-source\ITAM\src\ITAM.Infrastructure\obj\Debug\net10.0\ref\ITAM.Infrastructure.dll

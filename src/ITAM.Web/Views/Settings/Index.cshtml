@@ -1,0 +1,33 @@
+@model SettingsVm
+@{ ViewData["Title"] = "Settings"; }
+<div class="page-head"><div><h1>Settings</h1></div></div>
+<partial name="_Tabs" />
+<form method="post" enctype="multipart/form-data" class="panel" style="max-width:860px"><div class="panel-b">
+    <div asp-validation-summary="All" class="alert alert-danger py-2"></div>
+    <div class="form-section" style="margin-top:0">Organization &amp; branding</div>
+    <div class="row g-3">
+        <div class="col-md-6"><label class="form-label" asp-for="OrganizationName"></label><input asp-for="OrganizationName" class="form-control" /></div>
+        <div class="col-md-6"><label class="form-label" asp-for="OrganizationShortName"></label><input asp-for="OrganizationShortName" class="form-control" /></div>
+        <div class="col-md-12"><label class="form-label" asp-for="Tagline"></label><input asp-for="Tagline" class="form-control" /></div>
+        <div class="col-md-8"><label class="form-label">Logo (PNG or JPEG, max 200 KB)</label><input type="file" name="logo" accept="image/png,image/jpeg" class="form-control" /></div>
+        <div class="col-md-4 d-flex align-items-end">@if (Model.HasLogo) { <div class="form-check"><input class="form-check-input" type="checkbox" name="removeLogo" value="true" id="rl" /><label class="form-check-label" for="rl">Remove current logo</label></div> }</div>
+    </div>
+    <div class="form-section">Asset ID generation</div>
+    <div class="row g-3">
+        <div class="col-md-4"><label class="form-label" asp-for="AssetIdPrefix"></label><input asp-for="AssetIdPrefix" class="form-control" /></div>
+        <div class="col-md-4"><label class="form-label" asp-for="AssetIdPadding"></label><input asp-for="AssetIdPadding" type="number" min="1" max="12" class="form-control" /></div>
+        <div class="col-md-4 d-flex align-items-end small text-muted">Applies to newly created assets only. Example: @Model.AssetIdPrefix@("1".PadLeft(Math.Clamp(Model.AssetIdPadding, 1, 12), '0'))</div>
+    </div>
+    <div class="form-section">Notifications</div>
+    <div class="row g-3"><div class="col-md-6"><div class="form-check"><input asp-for="NotificationsEnabled" class="form-check-input" /><label asp-for="NotificationsEnabled" class="form-check-label"></label></div></div>
+        <div class="col-md-6"><label class="form-label" asp-for="WarrantyAlertDays"></label><input asp-for="WarrantyAlertDays" type="number" min="1" max="730" class="form-control" /></div></div>
+    <div class="form-section">Access control</div>
+    <div class="form-check"><input asp-for="AllowGlobalDiscovery" class="form-check-input" /><label asp-for="AllowGlobalDiscovery" class="form-check-label"></label></div>
+    <div class="form-text">By default only Cross-Team Viewers and administrators can search other teams' assets. Team-only roles never see another team's restricted fields (see Field visibility).</div>
+    <div class="form-section">Required asset fields</div>
+    <div class="row row-cols-2 row-cols-md-4 g-1">
+        @foreach (var f in AssetFieldCatalog.Optional) { <div class="col"><div class="form-check"><input class="form-check-input" type="checkbox" name="RequiredFields" value="@f" id="rf_@f" checked="@Model.RequiredFields.Contains(f)" /><label class="form-check-label small" for="rf_@f">@AssetFieldCatalog.Humanize(f)</label></div></div> }
+    </div>
+    <div class="form-text">Name, category, owning team, status, criticality and environment are always required.</div>
+    <button class="btn btn-primary mt-4" type="submit">Save settings</button>
+</div></form>

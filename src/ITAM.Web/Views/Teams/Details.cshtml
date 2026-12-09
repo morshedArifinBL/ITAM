@@ -1,0 +1,31 @@
+@model TeamDetailsVm
+@{ ViewData["Title"] = Model.Team.Name; bool isAdmin = User.IsInRole(AppRoles.SuperAdmin) || User.IsInRole(AppRoles.OrgAdmin); }
+<div class="page-head">
+    <div><h1>@Model.Team.Name <span class="team-tag ms-1">@Model.Team.Code</span></h1>
+        <div class="sub">@Model.Team.Department@(string.IsNullOrEmpty(Model.Team.LeadName) ? "" : " · Lead: " + Model.Team.LeadName)@(string.IsNullOrEmpty(Model.Team.Email) ? "" : " · " + Model.Team.Email)</div></div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" asp-controller="Search" asp-action="Index" asp-route-TeamId="@Model.Team.Id">@Html.Icon("search", 15) Team assets</a>
+        @if (Model.CanManage) { <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Team.Id">@Html.Icon("edit", 15) Edit</a> }
+        @if (isAdmin) { <form asp-action="SetActive" asp-route-id="@Model.Team.Id" asp-route-active="@(!Model.Team.IsActive)" method="post" data-confirm="@(Model.Team.IsActive ? "Deactivate this team? Existing assets and history are kept." : "Activate this team?")"><button class="btn btn-outline-secondary">@(Model.Team.IsActive ? "Deactivate" : "Activate")</button></form> }
+    </div>
+</div>
+@if (!string.IsNullOrEmpty(Model.Team.Description)) { <p class="text-muted">@Model.Team.Description</p> }
+<partial name="_Dashboard" model="Model.Dashboard" />
+@if (Model.Members.Count > 0 || Model.CanManage)
+{
+    <div class="panel mt-3"><div class="panel-h">Members</div>
+        <div class="table-wrap"><table class="table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>
+        @foreach (var m in Model.Members)
+        {
+            <tr><td>@m.Name</td><td>@m.Email</td><td>@m.Role</td><td><span class="chip @(m.Active ? "st-ok" : "st-muted")">@(m.Active ? "Active" : "Inactive")</span></td>
+                <td class="text-end">@if (Model.CanManage) { <form asp-action="RemoveMember" asp-route-id="@Model.Team.Id" asp-route-userId="@m.UserId" method="post" data-confirm="Remove this member from the team?"><button class="btn btn-sm btn-outline-secondary">@Html.Icon("x", 14)</button></form> }</td></tr>
+        }
+        @if (Model.Members.Count == 0) { <tr><td colspan="5" class="text-center text-muted py-4">No members yet.</td></tr> }
+        </tbody></table></div>
+        @if (Model.CanManage && Model.AvailableUsers.Count > 0)
+        {
+            <form asp-action="AddMember" asp-route-id="@Model.Team.Id" method="post" class="panel-b border-top d-flex gap-2">
+                <select name="userId" class="form-select" asp-items="Model.AvailableUsers"><option value="">Add a user…</option></select><button class="btn btn-primary" type="submit">Add</button></form>
+        }
+    </div>
+}

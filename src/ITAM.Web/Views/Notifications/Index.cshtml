@@ -1,0 +1,14 @@
+@model List<Notification>
+@{ ViewData["Title"] = "Notifications"; bool isAdmin = User.IsInRole(AppRoles.SuperAdmin) || User.IsInRole(AppRoles.OrgAdmin); }
+<div class="page-head"><div><h1>Notifications</h1><div class="sub">Warranty expiry, maintenance and ownership-transfer alerts. Configure them under Profile.</div></div>
+    <div class="d-flex gap-2"><form asp-action="MarkAllRead" method="post"><button class="btn btn-outline-secondary">Mark all read</button></form>
+    @if (isAdmin) { <form asp-action="RunCheck" method="post"><button class="btn btn-outline-secondary">Run warranty check now</button></form> }</div></div>
+<div class="panel">
+@foreach (var n in Model)
+{
+    <a class="d-flex justify-content-between gap-3 p-3 border-bottom text-reset @(n.IsRead ? "" : "bg-body-tertiary")" asp-action="Open" asp-route-id="@n.Id">
+        <div><div class="fw-semibold">@if (!n.IsRead) { <span class="chip st-accent me-1">New</span> }@n.Title</div><div class="text-muted small">@n.Message</div></div>
+        <div class="text-muted small text-nowrap">@UiHelpers.Stamp(n.CreatedAtUtc)</div></a>
+}
+@if (Model.Count == 0) { <div class="p-4 text-center text-muted">No notifications.</div> }
+</div>

@@ -1,0 +1,114 @@
+@model AssetFormVm
+@{
+    ViewData["Title"] = Model.IsEdit ? "Edit asset" : "New asset";
+    var i = Model.Input;
+    Microsoft.AspNetCore.Html.IHtmlContent Req(string n) => Model.Required.Contains(n) ? new Microsoft.AspNetCore.Html.HtmlString("<span class=\"req\">*</span>") : Microsoft.AspNetCore.Html.HtmlString.Empty;
+}
+<div class="page-head"><div><h1>@ViewData["Title"]</h1>@if (Model.IsEdit) { <div class="sub mono">@Model.AssetIdText</div> }</div></div>
+<form method="post" asp-action="@(Model.IsEdit ? "Edit" : "Create")" asp-route-id="@i.Id" class="panel"><div class="panel-b">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+    @if (!ViewData.ModelState.IsValid && ViewData.ModelState.Values.Any(v => v.Errors.Count > 0)) { <div class="alert alert-danger py-2 small">Please correct the highlighted fields.</div> }
+    <input type="hidden" asp-for="Input.ConcurrencyStamp" /><input type="hidden" asp-for="Input.Id" />
+
+    <div class="form-section" style="margin-top:0">Identity</div>
+    <div class="row g-3">
+        <div class="col-md-6"><label class="form-label" asp-for="Input.Name">Asset name <span class="req">*</span></label><input asp-for="Input.Name" class="form-control" required /><span asp-validation-for="Input.Name"></span></div>
+        <div class="col-md-3"><label class="form-label" asp-for="Input.AssetTag">Asset tag @Req("AssetTag")</label><input asp-for="Input.AssetTag" class="form-control" /><span asp-validation-for="Input.AssetTag"></span></div>
+        <div class="col-md-3"><label class="form-label" asp-for="Input.Hostname">Hostname @Req("Hostname")</label><input asp-for="Input.Hostname" class="form-control" /><span asp-validation-for="Input.Hostname"></span></div>
+        <div class="col-md-4"><label class="form-label">Category <span class="req">*</span></label>
+            <select asp-for="Input.CategoryId" id="CategoryId" class="form-select" asp-items="Model.Categories"><option value="">Select…</option></select><span asp-validation-for="Input.CategoryId"></span></div>
+        <div class="col-md-4"><label class="form-label">Type @Req("TypeId")</label>
+            <select asp-for="Input.TypeId" id="TypeId" class="form-select" asp-items="Model.Types"><option value="">—</option></select><span asp-validation-for="Input.TypeId"></span></div>
+        <div class="col-md-4"><label class="form-label">Environment</label><select asp-for="Input.Environment" class="form-select" asp-items="Html.GetEnumSelectList<DeploymentEnvironment>()"></select></div>
+    </div>
+
+    <div class="form-section">Ownership</div>
+    <div class="row g-3">
+        <div class="col-md-4"><label class="form-label">Owning team <span class="req">*</span></label>
+            @if (Model.IsEdit) { <input class="form-control" value="@Model.TeamName" disabled /><input type="hidden" asp-for="Input.TeamId" /><div class="form-text">Use <em>Transfer</em> to change ownership.</div> }
+            else { <select asp-for="Input.TeamId" class="form-select" asp-items="Model.Teams"><option value="">Select…</option></select><span asp-validation-for="Input.TeamId"></span> }</div>
+        <div class="col-md-3"><label class="form-label" asp-for="Input.OwnerName">Owner name @Req("OwnerName")</label><input asp-for="Input.OwnerName" class="form-control" /><span asp-validation-for="Input.OwnerName"></span></div>
+        <div class="col-md-2"><label class="form-label" asp-for="Input.EmployeeId">Employee ID @Req("EmployeeId")</label><input asp-for="Input.EmployeeId" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label" asp-for="Input.ResponsibleContact">Responsible contact @Req("ResponsibleContact")</label><input asp-for="Input.ResponsibleContact" class="form-control" /></div>
+    </div>
+
+    <div class="form-section">Network</div>
+    <div class="row g-3">
+        <div class="col-md-3"><label class="form-label" asp-for="Input.IPv4Address">IPv4 address @Req("IPv4Address")</label><input asp-for="Input.IPv4Address" class="form-control mono" /><span asp-validation-for="Input.IPv4Address"></span></div>
+        <div class="col-md-5"><label class="form-label" asp-for="Input.IPv6Address">IPv6 address @Req("IPv6Address")</label><input asp-for="Input.IPv6Address" class="form-control mono" /><span asp-validation-for="Input.IPv6Address"></span></div>
+        <div class="col-md-4"><label class="form-label" asp-for="Input.MacAddress">MAC address @Req("MacAddress")</label><input asp-for="Input.MacAddress" class="form-control mono" placeholder="AA:BB:CC:DD:EE:FF" /><span asp-validation-for="Input.MacAddress"></span></div>
+    </div>
+
+    <div class="form-section">Location, data center &amp; rack</div>
+    <div class="row g-3">
+        <div class="col-md-4"><label class="form-label">Location @Req("LocationId")</label><select asp-for="Input.LocationId" class="form-select" asp-items="Model.Locations"><option value="">—</option></select></div>
+        <div class="col-md-2"><label class="form-label" asp-for="Input.Floor">Floor @Req("Floor")</label><input asp-for="Input.Floor" class="form-control" /></div>
+        <div class="col-md-2"><label class="form-label" asp-for="Input.Room">Room @Req("Room")</label><input asp-for="Input.Room" class="form-control" /></div>
+        <div class="col-md-4"></div>
+        <div class="col-md-4"><label class="form-label">Data center @Req("DataCenterId")</label><select asp-for="Input.DataCenterId" id="DataCenterId" class="form-select" asp-items="Model.DataCenters"><option value="">—</option></select></div>
+        <div class="col-md-4"><label class="form-label">Rack @Req("RackId")</label><select asp-for="Input.RackId" id="RackId" class="form-select" asp-items="Model.Racks"><option value="">—</option></select><span asp-validation-for="Input.RackId"></span></div>
+        <div class="col-md-2"><label class="form-label" asp-for="Input.RackUnitPosition">Start unit (U)</label><input asp-for="Input.RackUnitPosition" type="number" min="1" class="form-control" /><span asp-validation-for="Input.RackUnitPosition"></span></div>
+        <div class="col-md-2"><label class="form-label" asp-for="Input.RackUnitSize">Size (U)</label><input asp-for="Input.RackUnitSize" type="number" min="1" max="60" class="form-control" /></div>
+    </div>
+
+    <div class="form-section">Hardware &amp; vendor</div>
+    <div class="row g-3">
+        <div class="col-md-3"><label class="form-label">Vendor @Req("VendorId")</label><select asp-for="Input.VendorId" class="form-select" asp-items="Model.Vendors"><option value="">—</option></select></div>
+        <div class="col-md-3"><label class="form-label" asp-for="Input.ModelNumber">Model @Req("ModelNumber")</label><input asp-for="Input.ModelNumber" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label" asp-for="Input.SerialNumber">Serial number @Req("SerialNumber")</label><input asp-for="Input.SerialNumber" class="form-control mono" /></div>
+        <div class="col-md-3"><label class="form-label" asp-for="Input.OsFirmwareVersion">OS / firmware @Req("OsFirmwareVersion")</label><input asp-for="Input.OsFirmwareVersion" class="form-control" /></div>
+    </div>
+
+    <div class="form-section">Status &amp; lifecycle</div>
+    <div class="row g-3">
+        <div class="col-md-3"><label class="form-label">Status</label><select asp-for="Input.Status" class="form-select">@foreach (var v in Enum.GetValues<AssetStatus>()) { <option value="@v" selected="@(i.Status == v)">@EnumText.Label(v)</option> }</select></div>
+        <div class="col-md-3"><label class="form-label">Criticality</label><select asp-for="Input.Criticality" class="form-select" asp-items="Html.GetEnumSelectList<Criticality>()"></select></div>
+        <div class="col-md-3"><label class="form-label" asp-for="Input.PurchaseDate">Purchase date @Req("PurchaseDate")</label><input asp-for="Input.PurchaseDate" type="date" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label" asp-for="Input.WarrantyExpiration">Warranty expiration @Req("WarrantyExpiration")</label><input asp-for="Input.WarrantyExpiration" type="date" class="form-control" /><span asp-validation-for="Input.WarrantyExpiration"></span></div>
+        <div class="col-md-3"><label class="form-label" asp-for="Input.LastMaintenanceDate">Last maintenance</label><input asp-for="Input.LastMaintenanceDate" type="date" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label" asp-for="Input.NextMaintenanceDate">Next maintenance</label><input asp-for="Input.NextMaintenanceDate" type="date" class="form-control" /></div>
+        <div class="col-md-6"><label class="form-label" asp-for="Input.Supplier">Supplier @Req("Supplier")</label><input asp-for="Input.Supplier" class="form-control" /></div>
+    </div>
+
+    <div class="form-section">Documentation</div>
+    <div class="row g-3">
+        <div class="col-12"><label class="form-label" asp-for="Input.DocumentationUrl">Documentation URL @Req("DocumentationUrl")</label><input asp-for="Input.DocumentationUrl" class="form-control" placeholder="https://" /><span asp-validation-for="Input.DocumentationUrl"></span></div>
+        <div class="col-12"><label class="form-label" asp-for="Input.Notes">Notes @Req("Notes")</label><textarea asp-for="Input.Notes" class="form-control" rows="3"></textarea></div>
+    </div>
+
+    @if (Model.CustomFieldDefs.Count > 0)
+    {
+        <div class="form-section">Custom fields</div>
+        <div class="row g-3">
+        @foreach (var d in Model.CustomFieldDefs)
+        {
+            i.CustomFields.TryGetValue(d.Id, out var cv);
+            <div class="col-md-4" data-cf-category="@d.CategoryId">
+                <label class="form-label">@d.Label @if (d.IsRequired) { <span class="req">*</span> }</label>
+                @switch (d.FieldType)
+                {
+                    case CustomFieldType.Number: <input name="Input.CustomFields[@d.Id]" value="@cv" type="number" step="any" class="form-control" />
+                        break;
+                    case CustomFieldType.Date: <input name="Input.CustomFields[@d.Id]" value="@cv" type="date" class="form-control" />
+                        break;
+                    case CustomFieldType.Boolean:
+                        <select name="Input.CustomFields[@d.Id]" class="form-select"><option value="">—</option><option value="true" selected="@(cv == "true")">Yes</option><option value="false" selected="@(cv == "false")">No</option></select>
+                        break;
+                    case CustomFieldType.Dropdown:
+                        <select name="Input.CustomFields[@d.Id]" class="form-select"><option value="">—</option>
+                        @foreach (var o in (d.Options ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)) { <option value="@o" selected="@(cv == o)">@o</option> }</select>
+                        break;
+                    default: <input name="Input.CustomFields[@d.Id]" value="@cv" maxlength="2000" class="form-control" />
+                        break;
+                }
+                <span class="text-danger" data-valmsg-for="Input.CustomFields[@d.Id]">@Html.ValidationMessage("Input.CustomFields[" + d.Id + "]")</span>
+            </div>
+        }
+        </div>
+    }
+
+    <div class="d-flex gap-2 mt-4">
+        <button class="btn btn-primary" type="submit">@(Model.IsEdit ? "Save changes" : "Create asset")</button>
+        <a class="btn btn-outline-secondary" href="@(Model.IsEdit ? Url.Action("Details", new { id = i.Id }) : Url.Action("Index"))">Cancel</a>
+    </div>
+</div></form>

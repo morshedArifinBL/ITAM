@@ -1,0 +1,4 @@
+@{ ViewData["Title"] = "Not available"; Layout = "_AuthLayout"; int code = ViewBag.Code ?? 404; }
+<h1 class="h5 mb-2">@(code == 404 ? "Page not found" : code == 403 ? "Access denied" : "Request failed")</h1>
+<p class="text-muted">@(code == 404 ? "The page or record does not exist, or you are not allowed to see it." : code == 403 ? "You do not have permission to do that." : "Status code " + code + ".")</p>
+<a class="btn btn-primary" href="/">Back to the dashboard</a>

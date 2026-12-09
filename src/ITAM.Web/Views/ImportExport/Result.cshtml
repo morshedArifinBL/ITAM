@@ -1,0 +1,7 @@
+@model ImportPreview
+@{ ViewData["Title"] = "Import result"; }
+<div class="page-head"><div><h1>Import complete</h1><div class="sub">@Model.Staged.FileName</div></div>
+    <div class="d-flex gap-2">@if (Model.ErrorCount + Model.DuplicateCount > 0) { <a class="btn btn-outline-secondary" asp-action="ErrorReport" asp-route-id="@Model.Staged.Id">@Html.Icon("download", 15) Error report (CSV)</a> }
+    <a class="btn btn-primary" asp-controller="Assets" asp-action="Index">View inventory</a></div></div>
+<div class="alert alert-success">@Model.Staged.ImportedCount asset(s) imported. @Model.ErrorCount row(s) had errors and @Model.DuplicateCount duplicate row(s) were skipped. No existing asset was changed.</div>
+<partial name="_ImportRows" model="Model.Rows" />

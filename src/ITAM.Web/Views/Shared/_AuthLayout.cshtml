@@ -1,0 +1,37 @@
+@inject ISettingsService Settings
+@{
+    var s = await Settings.GetAllAsync();
+    var orgName = s[SettingKeys.OrganizationName];
+    var hasLogo = s.TryGetValue(SettingKeys.LogoBase64, out var lg) && !string.IsNullOrEmpty(lg);
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(ViewData["Title"] ?? "Sign in") · @orgName</title>
+    <script>
+        (function () { try { var d = document.documentElement; var t = localStorage.getItem('itam-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            d.setAttribute('data-theme', t); d.setAttribute('data-bs-theme', t); } catch (e) { } })();
+    </script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" crossorigin="anonymous" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="d-flex justify-content-between align-items-start">
+            <div class="brand">
+                @if (hasLogo) { <img class="logo" src="~/Settings/Logo" alt="" /> } else { <span class="logo">@UiHelpers.Initials(s[SettingKeys.OrganizationShortName])</span> }
+                <div><div class="fw-semibold">@orgName</div><div class="text-muted small">@s[SettingKeys.Tagline]</div></div>
+            </div>
+            <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme">
+                <span data-theme-icon="light">@Html.Icon("sun")</span><span data-theme-icon="dark">@Html.Icon("moon")</span>
+            </button>
+        </div>
+        @RenderBody()
+    </div>
+</div>
+<script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

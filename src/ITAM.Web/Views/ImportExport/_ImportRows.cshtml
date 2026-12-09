@@ -1,0 +1,10 @@
+@model List<ImportRowResult>
+<div class="panel"><div class="table-wrap" style="max-height:620px;overflow:auto"><table class="table"><thead><tr><th>Row</th><th>Name</th><th>Status</th><th>Messages</th></tr></thead><tbody>
+@foreach (var r in Model.Take(1000))
+{
+    var cls = r.Status switch { "Valid" or "Imported" => "st-ok", "Duplicate" => "st-warn", _ => "st-bad" };
+    <tr><td>@r.RowNumber</td><td>@r.Name</td><td><span class="chip @cls">@r.Status</span></td><td class="small">@foreach (var m in r.Messages) { <div>@m</div> }</td></tr>
+}
+</tbody></table></div>
+@if (Model.Count > 1000) { <div class="panel-b small text-muted border-top">Showing the first 1000 rows. Download the error report for all problem rows.</div> }
+</div>

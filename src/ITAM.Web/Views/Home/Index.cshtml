@@ -1,0 +1,7 @@
+@model DashboardData
+@{ ViewData["Title"] = "Dashboard"; }
+<div class="page-head">
+    <div><h1>Dashboard</h1><div class="sub">@Model.ScopeLabel overview</div></div>
+    <a class="btn btn-outline-secondary" asp-controller="Search" asp-action="Index">@Html.Icon("search", 16) Search assets</a>
+</div>
+<partial name="_Dashboard" model="Model" />

@@ -1,0 +1,37 @@
+@model ImportIndexVm
+@{ ViewData["Title"] = "Import / Export"; }
+<div class="page-head"><div><h1>Import / Export</h1><div class="sub">Bulk-load assets from CSV or Excel, or export your inventory</div></div></div>
+<div class="row g-3">
+@if (Model.CanImport)
+{
+    <div class="col-lg-6"><div class="panel h-100"><div class="panel-h">Import assets</div><div class="panel-b">
+        <ol class="small text-muted ps-3">
+            <li>Download the template and fill one row per asset (see the <em>Allowed values</em> sheet in the Excel template).</li>
+            <li>Upload it. You'll get a row-by-row preview with validation errors and duplicates. <strong>Nothing is written yet.</strong></li>
+            <li>Confirm to import the valid rows. Existing assets are never overwritten; duplicates are skipped.</li>
+        </ol>
+        <div class="d-flex gap-2 mb-3"><a class="btn btn-outline-secondary btn-sm" asp-action="Template" asp-route-format="csv">@Html.Icon("download", 14) CSV template</a><a class="btn btn-outline-secondary btn-sm" asp-action="Template" asp-route-format="xlsx">@Html.Icon("download", 14) Excel template</a></div>
+        <form asp-action="Upload" method="post" enctype="multipart/form-data">
+            <div class="mb-3"><label class="form-label">File (.csv or .xlsx, max 5 MB, up to 5000 rows)</label><input type="file" name="file" accept=".csv,.xlsx" class="form-control" required /></div>
+            <div class="mb-3"><label class="form-label">Default team (used when a row has no TeamCode)</label>
+                <select name="defaultTeamId" class="form-select" asp-items="Model.Teams"><option value="">— none —</option></select></div>
+            <button class="btn btn-primary" type="submit">@Html.Icon("upload", 15) Upload &amp; preview</button>
+        </form></div></div></div>
+}
+    <div class="col-lg-6"><div class="panel h-100"><div class="panel-h">Export inventory</div><div class="panel-b">
+        <p class="small text-muted">Exports contain complete (unmasked) data, so they are limited to administrators (organization-wide) and members of a team (that team only).</p>
+        @if (Model.CanExportOrg)
+        {
+            <div class="mb-3"><div class="fw-semibold small mb-1">Whole organization</div>
+                <a class="btn btn-outline-secondary btn-sm" asp-action="Export" asp-route-format="csv">@Html.Icon("download", 14) CSV</a>
+                <a class="btn btn-outline-secondary btn-sm" asp-action="Export" asp-route-format="xlsx">@Html.Icon("download", 14) Excel</a></div>
+        }
+        @foreach (var t in Model.ExportTeams)
+        {
+            <div class="d-flex justify-content-between align-items-center border-top py-2"><span>@t.Text</span>
+                <span><a class="btn btn-outline-secondary btn-sm" asp-action="Export" asp-route-format="csv" asp-route-teamId="@t.Value">CSV</a>
+                <a class="btn btn-outline-secondary btn-sm" asp-action="Export" asp-route-format="xlsx" asp-route-teamId="@t.Value">Excel</a></span></div>
+        }
+        @if (!Model.CanExportOrg && Model.ExportTeams.Count == 0) { <div class="text-muted small">You don't have export permission.</div> }
+    </div></div></div>
+</div>

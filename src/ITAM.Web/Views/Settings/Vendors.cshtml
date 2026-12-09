@@ -1,0 +1,15 @@
+@model List<Vendor>
+@{ ViewData["Title"] = "Vendors"; var counts = (Dictionary<int, int>)ViewBag.Counts; }
+<div class="page-head"><div><h1>Settings</h1></div></div>
+<partial name="_Tabs" />
+<form asp-action="AddVendor" method="post" class="panel mb-3"><div class="panel-b"><div class="row g-2 align-items-end">
+    <div class="col-md-4"><label class="form-label">Vendor / manufacturer</label><input name="name" maxlength="150" class="form-control" required /></div>
+    <div class="col-md-6"><label class="form-label">Website</label><input name="website" maxlength="300" class="form-control" /></div>
+    <div class="col-md-2"><button class="btn btn-primary w-100">Add</button></div></div></div></form>
+<div class="panel"><div class="table-wrap"><table class="table"><thead><tr><th>Name</th><th>Website</th><th class="text-end">Assets</th><th></th></tr></thead><tbody>
+@foreach (var v in Model)
+{
+    <tr><td>@v.Name</td><td>@v.Website</td><td class="text-end">@(counts.TryGetValue(v.Id, out var n) ? n : 0)</td>
+        <td class="text-end"><form asp-action="DeleteVendor" asp-route-id="@v.Id" method="post" data-confirm="Delete this vendor?"><button class="btn btn-sm btn-outline-secondary">@Html.Icon("trash", 14)</button></form></td></tr>
+}
+</tbody></table></div></div>

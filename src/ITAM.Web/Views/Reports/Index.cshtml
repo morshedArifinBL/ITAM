@@ -1,0 +1,12 @@
+﻿@model object
+@{
+    ViewData["Title"] = "Reports";
+    var reports = (IEnumerable<(string Key, string Title, string Description)>)Model;
+}
+<div class="page-head"><div><h1>Reports</h1><div class="sub">Reports cover the teams you belong to; administrators see the whole organization</div></div></div>
+<div class="row g-3">
+@foreach (var r in reports)
+{
+    <div class="col-md-6 col-xl-4"><a class="panel d-block h-100 text-reset" asp-action="Run" asp-route-type="@r.Key"><div class="panel-b"><div class="fw-semibold mb-1">@Html.Icon("file", 16) @r.Title</div><div class="text-muted small">@r.Description</div></div></a></div>
+}
+</div>

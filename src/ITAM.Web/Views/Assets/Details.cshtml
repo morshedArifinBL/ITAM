@@ -1,0 +1,146 @@
+@model AssetDetailsVm
+@{
+    var a = Model.Asset;
+    ViewData["Title"] = a.AssetId + " · " + a.Name;
+    bool IsHttp(string? u) => u != null && (u.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || u.StartsWith("https://", StringComparison.OrdinalIgnoreCase));
+}
+@functions {
+    Microsoft.AspNetCore.Html.IHtmlContent Row(string label, string? v, string? key = null)
+    {
+        var restricted = key != null && Model.Asset.HiddenFields.Contains(key);
+        var inner = restricted ? "<span class=\"restricted\">Restricted</span>" : (string.IsNullOrWhiteSpace(v) ? "—" : System.Net.WebUtility.HtmlEncode(v));
+        return new Microsoft.AspNetCore.Html.HtmlString("<dt>" + label + "</dt><dd>" + inner + "</dd>");
+    }
+}
+<div class="page-head">
+    <div>
+        <div class="text-muted small mono">@a.AssetId</div>
+        <h1>@a.Name</h1>
+        <div class="d-flex gap-2 mt-2 flex-wrap">
+            <span class="chip @UiHelpers.StatusClass(a.Status)">@EnumText.Label(a.Status)</span>
+            <span class="chip @UiHelpers.CriticalityClass(a.Criticality)">@a.Criticality</span>
+            <span class="chip">@a.Environment</span>
+            <a class="team-tag" asp-controller="Teams" asp-action="Details" asp-route-id="@a.TeamId">@a.TeamName (@a.TeamCode)</a>
+        </div>
+    </div>
+    <div class="d-flex gap-2 flex-wrap no-print">
+        @if (a.CanEdit) { <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@a.Id">@Html.Icon("edit", 15) Edit</a> }
+        @if (a.CanTransfer) { <a class="btn btn-outline-secondary" asp-action="Transfer" asp-route-id="@a.Id">@Html.Icon("transfer", 15) Transfer</a> }
+        @if (a.CanEdit && a.Status != AssetStatus.Retired) { <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#decom">Decommission</button> }
+        @if (a.CanDelete)
+        {
+            <form asp-action="Delete" asp-route-id="@a.Id" method="post" data-confirm="Delete this asset? It will be hidden from inventory; its history stays in the audit log.">
+                <button class="btn btn-outline-danger" type="submit">@Html.Icon("trash", 15) Delete</button></form>
+        }
+    </div>
+</div>
+
+@if (!a.SeesFullDetail)
+{
+    <div class="alert alert-secondary py-2 small">You are viewing this asset as a member of another team. Fields marked <em>Restricted</em> are hidden by the organization's visibility rules — contact <strong>@a.TeamName</strong> for details.</div>
+}
+@if (a.Status == AssetStatus.Retired)
+{
+    <div class="alert alert-warning py-2 small">Decommissioned @UiHelpers.Stamp(a.DecommissionedAtUtc)@(string.IsNullOrEmpty(a.DecommissionReason) ? "" : " — " + a.DecommissionReason)</div>
+}
+
+<div class="row g-3">
+    <div class="col-lg-6 d-grid gap-3 align-content-start">
+        <div class="panel"><div class="panel-h">General</div><div class="panel-b"><dl class="kv">
+            @Row("Asset ID", a.AssetId) @Row("Asset name", a.Name) @Row("Asset tag", a.AssetTag) @Row("Hostname", a.Hostname, "Hostname")
+            @Row("Category", a.CategoryName) @Row("Type", a.TypeName) @Row("Environment", a.Environment.ToString())
+        </dl></div></div>
+        <div class="panel"><div class="panel-h">Network</div><div class="panel-b"><dl class="kv">
+            @Row("IPv4", a.IPv4Address, "IPv4Address") @Row("IPv6", a.IPv6Address, "IPv6Address") @Row("MAC address", a.MacAddress, "MacAddress")
+        </dl></div></div>
+        <div class="panel"><div class="panel-h">Ownership</div><div class="panel-b"><dl class="kv">
+            @Row("Owning team", a.TeamName + " (" + a.TeamCode + ")") @Row("Owner", a.OwnerName, "OwnerName") @Row("Employee ID", a.EmployeeId, "EmployeeId") @Row("Responsible contact", a.ResponsibleContact, "ResponsibleContact")
+        </dl></div></div>
+        <div class="panel"><div class="panel-h">Location, data center &amp; rack</div><div class="panel-b"><dl class="kv">
+            @Row("Location", a.LocationName) @Row("Building", a.Building) @Row("Floor / room", string.Join(" / ", new[] { a.Floor, a.Room }.Where(x => !string.IsNullOrEmpty(x))))
+            @Row("Data center", a.DataCenterName)
+            <dt>Rack</dt><dd>@if (a.RackId != null) { <a asp-controller="Facilities" asp-action="RackDetails" asp-route-id="@a.RackId">@a.RackName</a> } else { <text>—</text> }</dd>
+            @Row("Rack unit", a.RackUnitPosition == null ? null : $"U{a.RackUnitPosition}" + ((a.RackUnitSize ?? 1) > 1 ? $"–U{a.RackUnitPosition + a.RackUnitSize - 1}" : ""))
+        </dl></div></div>
+    </div>
+    <div class="col-lg-6 d-grid gap-3 align-content-start">
+        <div class="panel"><div class="panel-h">Hardware &amp; vendor</div><div class="panel-b"><dl class="kv">
+            @Row("Vendor", a.VendorName) @Row("Model", a.ModelNumber) @Row("Serial number", a.SerialNumber, "SerialNumber") @Row("OS / firmware", a.OsFirmwareVersion, "OsFirmwareVersion") @Row("Supplier", a.Supplier, "Supplier")
+        </dl></div></div>
+        <div class="panel"><div class="panel-h">Warranty &amp; lifecycle</div><div class="panel-b"><dl class="kv">
+            @Row("Purchase date", a.PurchaseDate == null ? null : UiHelpers.Date(a.PurchaseDate), "PurchaseDate")
+            @Row("Warranty expires", a.WarrantyExpiration == null ? null : UiHelpers.Date(a.WarrantyExpiration), "WarrantyExpiration")
+            @Row("Last maintenance", a.LastMaintenanceDate == null ? null : UiHelpers.Date(a.LastMaintenanceDate)) @Row("Next maintenance", a.NextMaintenanceDate == null ? null : UiHelpers.Date(a.NextMaintenanceDate))
+            @Row("Created", UiHelpers.Stamp(a.CreatedAtUtc) + " by " + a.CreatedBy) @Row("Last modified", a.ModifiedAtUtc == null ? null : UiHelpers.Stamp(a.ModifiedAtUtc) + " by " + a.ModifiedBy)
+        </dl></div></div>
+        <div class="panel"><div class="panel-h">Documentation &amp; notes</div><div class="panel-b"><dl class="kv">
+            <dt>Documentation</dt><dd>
+                @if (a.HiddenFields.Contains("DocumentationUrl")) { <span class="restricted">Restricted</span> }
+                else if (IsHttp(a.DocumentationUrl)) { <a href="@a.DocumentationUrl" target="_blank" rel="noopener noreferrer">@a.DocumentationUrl</a> } else { <text>—</text> }</dd>
+            <dt>Notes</dt><dd style="white-space:pre-wrap">@if (a.HiddenFields.Contains("Notes")) { <span class="restricted">Restricted</span> } else { @(string.IsNullOrWhiteSpace(a.Notes) ? "—" : a.Notes) }</dd>
+            @foreach (var cf in a.CustomFields) { @Row(cf.Label, cf.Value) }
+        </dl></div></div>
+    </div>
+</div>
+
+<div class="panel mt-3">
+    <div class="panel-h">Related assets &amp; dependencies</div>
+    <div class="table-wrap"><table class="table">
+        <thead><tr><th>Relationship</th><th>Asset</th><th>Team</th><th>Notes</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var r in a.Relationships)
+        {
+            <tr>
+                <td>@a.Name <strong class="text-muted fw-normal">@r.Label</strong></td>
+                <td>@if (r.CanOpen) { <a asp-action="Details" asp-route-id="@r.OtherId"><span class="mono">@r.OtherAssetId</span> @r.OtherName</a> } else { <span class="restricted">@r.OtherName</span> }</td>
+                <td><span class="team-tag">@r.OtherTeam</span></td>
+                <td>@r.Notes</td>
+                <td class="text-end">@if (r.CanRemove) {
+                    <form asp-action="RemoveRelationship" asp-route-id="@a.Id" asp-route-relationshipId="@r.RelationshipId" method="post" data-confirm="Remove this relationship?"><button class="btn btn-sm btn-outline-secondary" title="Remove">@Html.Icon("x", 14)</button></form> }</td>
+            </tr>
+        }
+        @if (a.Relationships.Count == 0) { <tr><td colspan="5" class="text-center text-muted py-4">No relationships recorded.</td></tr> }
+        </tbody></table></div>
+    @if (a.CanEdit)
+    {
+        <form asp-action="AddRelationship" asp-route-id="@a.Id" method="post" class="panel-b border-top">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3"><label class="form-label">This asset…</label>
+                    <select name="Type" class="form-select">@foreach (var v in Enum.GetValues<RelationshipType>()) { <option value="@v">@EnumText.Label(v)</option> }</select></div>
+                <div class="col-md-3"><label class="form-label">Asset ID</label><input id="rel-target" name="TargetAssetId" list="rel-list" class="form-control" placeholder="e.g. AST-000012" required autocomplete="off" /><datalist id="rel-list"></datalist></div>
+                <div class="col-md-4"><label class="form-label">Notes</label><input name="Notes" maxlength="500" class="form-control" /></div>
+                <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">@Html.Icon("link", 15) Link</button></div>
+            </div>
+        </form>
+    }
+</div>
+
+@if (a.SeesFullDetail)
+{
+    <div class="row g-3 mt-0">
+        <div class="col-lg-5"><div class="panel h-100"><div class="panel-h">Ownership transfer history</div>
+            <div class="table-wrap"><table class="table"><thead><tr><th>When</th><th>From → To</th><th>By / approved</th></tr></thead><tbody>
+            @foreach (var t in a.Transfers) { <tr><td>@UiHelpers.Stamp(t.TransferredAtUtc)</td><td>@t.FromTeam → @t.ToTeam<div class="small text-muted">@t.Notes</div></td><td>@t.TransferredBy<div class="small text-muted">approved: @t.ApprovedBy</div></td></tr> }
+            @if (a.Transfers.Count == 0) { <tr><td colspan="3" class="text-center text-muted py-4">Never transferred.</td></tr> }
+            </tbody></table></div></div></div>
+        <div class="col-lg-7"><div class="panel h-100"><div class="panel-h">Change history</div>
+            <div class="table-wrap"><table class="table"><thead><tr><th>When</th><th>User</th><th>Action</th><th>Changes</th></tr></thead><tbody>
+            @foreach (var h in a.History)
+            {
+                <tr><td class="text-nowrap">@UiHelpers.Stamp(h.TimestampUtc)</td><td>@h.UserName</td><td>@h.Action</td>
+                    <td class="small">@foreach (var c in h.Changes) { <div><span class="text-muted">@c.Field:</span> @(c.Old ?? "∅") → <strong>@(c.New ?? "∅")</strong></div> }</td></tr>
+            }
+            @if (a.History.Count == 0) { <tr><td colspan="4" class="text-center text-muted py-4">No history.</td></tr> }
+            </tbody></table></div></div></div>
+    </div>
+}
+
+@if (a.CanEdit && a.Status != AssetStatus.Retired)
+{
+    <div class="modal fade" id="decom" tabindex="-1" aria-hidden="true"><div class="modal-dialog"><form class="modal-content" asp-action="Decommission" asp-route-id="@a.Id" method="post">
+        <div class="modal-header"><h2 class="modal-title fs-6">Decommission @a.AssetId</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+        <div class="modal-body"><label class="form-label">Reason (required)</label><textarea name="reason" class="form-control" rows="3" maxlength="500" required></textarea>
+            <div class="form-text">The asset stays searchable (with "Include decommissioned") and keeps its history.</div></div>
+        <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" type="submit">Decommission</button></div>
+    </form></div></div>
+}

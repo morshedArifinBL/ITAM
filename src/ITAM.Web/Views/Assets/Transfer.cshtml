@@ -1,0 +1,13 @@
+@model TransferVm
+@{ ViewData["Title"] = "Transfer ownership"; }
+<div class="page-head"><div><h1>Transfer ownership</h1><div class="sub"><span class="mono">@Model.Asset.AssetId</span> · @Model.Asset.Name · currently owned by <strong>@Model.Asset.TeamName</strong></div></div></div>
+<form method="post" asp-action="Transfer" asp-route-id="@Model.Asset.Id" class="panel" style="max-width:640px"><div class="panel-b">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+    <div class="mb-3"><label class="form-label">Destination team <span class="req">*</span></label>
+        <select asp-for="Input.ToTeamId" class="form-select" asp-items="Model.Teams"><option value="">Select…</option></select><span asp-validation-for="Input.ToTeamId"></span></div>
+    <div class="mb-3"><label class="form-label">Approved by <span class="req">*</span></label><input asp-for="Input.ApprovedBy" class="form-control" /><span asp-validation-for="Input.ApprovedBy"></span>
+        <div class="form-text">Recorded together with your own name as the person performing the transfer.</div></div>
+    <div class="mb-3"><label class="form-label">Notes</label><textarea asp-for="Input.Notes" class="form-control" rows="3"></textarea></div>
+    <div class="alert alert-secondary py-2 small">The previous owner and this transfer are kept permanently in the asset's history. Both teams are notified.</div>
+    <button class="btn btn-primary" type="submit">Transfer asset</button> <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Asset.Id">Cancel</a>
+</div></form>

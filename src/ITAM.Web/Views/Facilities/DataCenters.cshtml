@@ -1,0 +1,13 @@
+@model List<ITAM.Web.Controllers.DataCenterRow>
+@{ ViewData["Title"] = "Data centers"; bool isAdmin = User.IsInRole(AppRoles.SuperAdmin) || User.IsInRole(AppRoles.OrgAdmin); }
+<div class="page-head"><div><h1>Data centers</h1></div>@if (isAdmin) { <a class="btn btn-primary" asp-action="EditDataCenter">@Html.Icon("plus", 16) New data center</a> }</div>
+<div class="panel"><div class="table-wrap"><table class="table table-hover"><thead><tr><th>Name</th><th>Code</th><th>Tier</th><th>Location</th><th class="text-end">Racks</th><th class="text-end">Assets</th><th></th></tr></thead><tbody>
+@foreach (var d in Model)
+{
+    <tr><td class="fw-semibold">@d.Name</td><td><span class="team-tag">@d.Code</span></td><td>@d.Tier</td><td>@d.Location</td>
+        <td class="text-end"><a asp-action="Racks" asp-route-dataCenterId="@d.Id">@d.Racks</a></td><td class="text-end"><a asp-controller="Search" asp-action="Index" asp-route-DataCenterId="@d.Id">@d.Assets</a></td>
+        <td class="text-end text-nowrap">@if (isAdmin) { <a class="btn btn-sm btn-outline-secondary" asp-action="EditDataCenter" asp-route-id="@d.Id">@Html.Icon("edit", 14)</a>
+            <form class="d-inline" asp-action="DeleteDataCenter" asp-route-id="@d.Id" method="post" data-confirm="Delete this data center?"><button class="btn btn-sm btn-outline-secondary">@Html.Icon("trash", 14)</button></form> }</td></tr>
+}
+@if (Model.Count == 0) { <tr><td colspan="7" class="text-center text-muted py-4">No data centers yet.</td></tr> }
+</tbody></table></div></div>

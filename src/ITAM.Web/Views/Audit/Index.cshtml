@@ -1,0 +1,27 @@
+@model ITAM.Web.Controllers.AuditPageVm
+@{
+    ViewData["Title"] = "Audit log";
+    Dictionary<string, AuditChange>? Parse(string? json) { if (string.IsNullOrEmpty(json)) return null; try { return System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, AuditChange>>(json); } catch { return null; } }
+}
+<div class="page-head"><div><h1>Audit log</h1><div class="sub">Immutable record of changes and security events</div></div></div>
+<form method="get" class="panel mb-3 filters"><div class="panel-b"><div class="row g-2 align-items-end">
+    <div class="col-lg-3"><label class="form-label">Search (label, entity ID, changes)</label><input name="q" value="@Model.Q" class="form-control" /></div>
+    <div class="col-lg-2"><label class="form-label">User</label><input name="user" value="@Model.User" class="form-control" /></div>
+    <div class="col-lg-2"><label class="form-label">Action</label><select name="action" class="form-select"><option value="">Any</option>@foreach (var a in Model.Actions) { <option value="@a" selected="@(Model.Action == a)">@a</option> }</select></div>
+    <div class="col-lg-2"><label class="form-label">Record type</label><select name="entityType" class="form-select"><option value="">Any</option>@foreach (var a in Model.EntityTypes) { <option value="@a" selected="@(Model.EntityType == a)">@a</option> }</select></div>
+    <div class="col-6 col-lg-1"><label class="form-label">From</label><input type="date" name="from" value="@Model.From?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="col-6 col-lg-1"><label class="form-label">To</label><input type="date" name="to" value="@Model.To?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="col-lg-1"><button class="btn btn-primary w-100">Filter</button></div>
+</div></div></form>
+<div class="panel"><div class="table-wrap"><table class="table"><thead><tr><th>When (UTC)</th><th>User</th><th>Action</th><th>Record</th><th>Details</th><th>IP</th></tr></thead><tbody>
+@foreach (var l in Model.Items)
+{
+    var ch = Parse(l.Changes);
+    <tr><td class="text-nowrap">@UiHelpers.Stamp(l.TimestampUtc)</td><td>@l.UserName</td><td><span class="chip">@l.Action</span></td>
+        <td>@l.EntityType @if (l.EntityType == "Asset" && int.TryParse(l.EntityId, out var aid)) { <a asp-controller="Assets" asp-action="Details" asp-route-id="@aid">#@l.EntityId</a> } else { <span class="text-muted">@l.EntityId</span> }<div class="small text-muted">@l.EntityLabel</div></td>
+        <td class="small">@if (ch != null) { <details><summary>@ch.Count change(s)</summary>@foreach (var c in ch) { <div><span class="text-muted">@c.Key:</span> @(c.Value.Old ?? "∅") → <strong>@(c.Value.New ?? "∅")</strong></div> }</details> }</td>
+        <td class="small text-muted">@l.IpAddress</td></tr>
+}
+@if (Model.Items.Count == 0) { <tr><td colspan="6" class="text-center text-muted py-4">No entries.</td></tr> }
+</tbody></table></div>
+<partial name="_Pager" model="new PagerModel(Model.Page, Model.TotalPages, Model.Total, Model.PageSize)" /></div>
